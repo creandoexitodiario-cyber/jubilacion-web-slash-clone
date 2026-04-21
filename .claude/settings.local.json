@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.slash.com)",
+      "Bash(npm run *)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(rm \"/c/Users/depor/Documentos/jubilacion-web-slash-clone/app/blog/[slug]/page.js\")",
+      "Bash(rmdir \"/c/Users/depor/Documentos/jubilacion-web-slash-clone/app/blog/[slug]\")"
+    ]
+  }
+}
