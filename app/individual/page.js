@@ -1,310 +1,469 @@
-import LandingNav from '../components/landing/LandingNav'
-import IndividualForm from '../components/landing/IndividualForm'
+'use client'
+import { useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import '../landing.css'
 
-export const metadata = {
-  title: 'Método Sin Decisiones | Jubilación Tranquila',
-  description:
-    'Construye tu fondo de jubilación sin depender del Estado ni tener que tomar decisiones complejas.',
-}
-
-function CTA({ text = 'Solicitar acceso al programa', big = false }) {
+function Nav() {
+  const path = usePathname()
   return (
-    <a
-      href="#formulario"
-      className={`inline-block bg-[#1F7A63] text-white font-black rounded-xl hover:bg-[#186652] transition-colors text-center ${
-        big ? 'px-10 py-5 text-xl' : 'px-8 py-4 text-lg'
-      }`}
-    >
-      {text}
-    </a>
+    <nav className="l-nav">
+      <div className="l-nav-inner">
+        <a href="/" className="l-nav-brand">Jubilación Tranquila</a>
+        <div className="l-toggle">
+          <Link href="/individual" className={`l-toggle-btn${path === '/individual' ? ' active' : ''}`}>Individual</Link>
+          <Link href="/familiar" className={`l-toggle-btn${path === '/familiar' ? ' active' : ''}`}>Familiar</Link>
+        </div>
+        <a href="#formulario" className="l-nav-cta">Solicitar acceso</a>
+      </div>
+    </nav>
   )
 }
 
-const steps = [
-  {
-    n: '1',
-    title: 'Introduces 2 datos del mercado',
-    desc: 'No necesitas analizar nada. Solo registras los dos datos que el sistema necesita.',
-  },
-  {
-    n: '2',
-    title: 'El sistema calcula automáticamente',
-    desc: 'Los puntos de entrada se calculan solos. Sin interpretación, sin opiniones.',
-  },
-  {
-    n: '3',
-    title: 'La herramienta te indica cuánto capital usar',
-    desc: 'Cada posición tiene su tamaño exacto. Gestionas el riesgo sin pensarlo.',
-  },
-  {
-    n: '4',
-    title: 'Tú solo ejecutas',
-    desc: 'Sigues las instrucciones. El sistema hace el trabajo. Sin decisiones.',
-  },
-]
+const INITIAL = {
+  situacion: '', ahorros: '', capacidad: '', problema: '',
+  objetivo: '', experiencia: '', compromiso: '', inversion: '',
+  timing: '', nombre: '', email: '', telefono: '',
+}
+
+function IndividualForm() {
+  const [form, setForm] = useState(INITIAL)
+  const [errors, setErrors] = useState({})
+  const [sent, setSent] = useState(false)
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
+
+  const validate = () => {
+    const e = {}
+    if (!form.nombre.trim()) e.nombre = 'Obligatorio'
+    if (!form.email.trim()) e.email = 'Obligatorio'
+    if (!form.situacion) e.situacion = 'Selecciona una opción'
+    if (!form.ahorros) e.ahorros = 'Selecciona una opción'
+    if (!form.inversion) e.inversion = 'Selecciona una opción'
+    return e
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const errs = validate()
+    if (Object.keys(errs).length > 0) { setErrors(errs); return }
+    console.log('Solicitud individual:', form)
+    alert('Solicitud enviada. Te responderé en 48 horas.')
+    setForm(INITIAL)
+    setSent(true)
+  }
+
+  if (sent) {
+    return (
+      <div style={{ textAlign: 'center', padding: '48px 0' }}>
+        <div style={{ fontSize: '3rem', marginBottom: '16px', color: '#1F7A63' }}>✓</div>
+        <h3 style={{ fontSize: '1.4rem', fontWeight: 900, color: '#0B1F3A', marginBottom: '12px' }}>Solicitud enviada</h3>
+        <p style={{ color: '#666', lineHeight: 1.6 }}>Revisaré tu candidatura y me pondré en contacto contigo en 48 horas.</p>
+      </div>
+    )
+  }
+
+  const Field = ({ name, label, required, children }) => (
+    <div className="l-form-group">
+      <label className="l-form-label">{label}{required && ' *'}</label>
+      {children}
+      {errors[name] && <span style={{ fontSize: '0.78rem', color: '#e53e3e' }}>{errors[name]}</span>}
+    </div>
+  )
+
+  const Select = ({ name, options, required }) => (
+    <Field name={name} label={options[0].label || ''} required={required}>
+      <select
+        className="l-form-select"
+        value={form[name]}
+        onChange={e => set(name, e.target.value)}
+      >
+        <option value="">Selecciona...</option>
+        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </Field>
+  )
+
+  return (
+    <form className="l-form" onSubmit={handleSubmit}>
+      <div className="l-form-group">
+        <label className="l-form-label">1. Situación laboral *</label>
+        <select className="l-form-select" value={form.situacion} onChange={e => set('situacion', e.target.value)}>
+          <option value="">Selecciona...</option>
+          <option>Autónomo/a</option>
+          <option>Empleado/a por cuenta ajena</option>
+          <option>Empresario/a o socio</option>
+          <option>Otra situación</option>
+        </select>
+        {errors.situacion && <span style={{ fontSize: '0.78rem', color: '#e53e3e' }}>{errors.situacion}</span>}
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">2. Ahorros actuales *</label>
+        <select className="l-form-select" value={form.ahorros} onChange={e => set('ahorros', e.target.value)}>
+          <option value="">Selecciona...</option>
+          <option>Menos de 10.000€</option>
+          <option>10.000€ – 50.000€</option>
+          <option>50.000€ – 150.000€</option>
+          <option>Más de 150.000€</option>
+        </select>
+        {errors.ahorros && <span style={{ fontSize: '0.78rem', color: '#e53e3e' }}>{errors.ahorros}</span>}
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">3. Capacidad de ahorro mensual</label>
+        <select className="l-form-select" value={form.capacidad} onChange={e => set('capacidad', e.target.value)}>
+          <option value="">Selecciona...</option>
+          <option>Menos de 200€/mes</option>
+          <option>200€ – 500€/mes</option>
+          <option>500€ – 1.000€/mes</option>
+          <option>Más de 1.000€/mes</option>
+        </select>
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">4. ¿Cuál es tu mayor problema con tu jubilación ahora mismo?</label>
+        <textarea
+          className="l-form-input"
+          rows={3}
+          placeholder="Descríbelo con tus palabras..."
+          value={form.problema}
+          onChange={e => set('problema', e.target.value)}
+          style={{ resize: 'none' }}
+        />
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">5. ¿Qué quieres tener construido en 5-10 años?</label>
+        <textarea
+          className="l-form-input"
+          rows={3}
+          placeholder="Tu objetivo a largo plazo..."
+          value={form.objetivo}
+          onChange={e => set('objetivo', e.target.value)}
+          style={{ resize: 'none' }}
+        />
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">6. Experiencia previa invirtiendo</label>
+        <select className="l-form-select" value={form.experiencia} onChange={e => set('experiencia', e.target.value)}>
+          <option value="">Selecciona...</option>
+          <option>Ninguna, soy principiante</option>
+          <option>Algo básico (fondos, ETFs)</option>
+          <option>Opero en bolsa o mercados</option>
+        </select>
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">7. Si accedes, ¿te comprometes a seguir el sistema 3 meses?</label>
+        <select className="l-form-select" value={form.compromiso} onChange={e => set('compromiso', e.target.value)}>
+          <option value="">Selecciona...</option>
+          <option>Sí, estoy comprometido/a</option>
+          <option>Necesito más información primero</option>
+        </select>
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">8. El programa cuesta 500€. ¿Puedes hacer esa inversión? *</label>
+        <select className="l-form-select" value={form.inversion} onChange={e => set('inversion', e.target.value)}>
+          <option value="">Selecciona...</option>
+          <option>Sí, puedo invertir 500€</option>
+          <option>Necesito pensarlo</option>
+        </select>
+        {errors.inversion && <span style={{ fontSize: '0.78rem', color: '#e53e3e' }}>{errors.inversion}</span>}
+      </div>
+
+      <div className="l-form-group">
+        <label className="l-form-label">9. ¿Cuándo quieres empezar?</label>
+        <select className="l-form-select" value={form.timing} onChange={e => set('timing', e.target.value)}>
+          <option value="">Selecciona...</option>
+          <option>Lo antes posible</option>
+          <option>En los próximos 1-3 meses</option>
+          <option>Todavía lo estoy valorando</option>
+        </select>
+      </div>
+
+      <div style={{ borderTop: '1px solid #E0E0E0', paddingTop: '18px' }}>
+        <p className="l-form-label" style={{ marginBottom: '14px' }}>10. Datos de contacto</p>
+        <div className="l-form-row" style={{ marginBottom: '14px' }}>
+          <div className="l-form-group">
+            <input
+              className="l-form-input"
+              type="text"
+              placeholder="Nombre completo *"
+              value={form.nombre}
+              onChange={e => set('nombre', e.target.value)}
+            />
+            {errors.nombre && <span style={{ fontSize: '0.78rem', color: '#e53e3e' }}>{errors.nombre}</span>}
+          </div>
+          <div className="l-form-group">
+            <input
+              className="l-form-input"
+              type="email"
+              placeholder="Email *"
+              value={form.email}
+              onChange={e => set('email', e.target.value)}
+            />
+            {errors.email && <span style={{ fontSize: '0.78rem', color: '#e53e3e' }}>{errors.email}</span>}
+          </div>
+        </div>
+        <input
+          className="l-form-input"
+          type="tel"
+          placeholder="Teléfono (opcional)"
+          value={form.telefono}
+          onChange={e => set('telefono', e.target.value)}
+        />
+      </div>
+
+      <button type="submit" className="l-submit">Aplicar ahora →</button>
+      <p style={{ textAlign: 'center', fontSize: '0.8rem', color: '#999', margin: 0 }}>
+        Revisaré tu solicitud personalmente y te responderé en 48h.
+      </p>
+    </form>
+  )
+}
 
 export default function IndividualPage() {
   return (
-    <div className="bg-white min-h-screen text-[#111111]">
-      <LandingNav />
+    <div className="l-page">
+      <Nav />
 
-      {/* ── HERO ──────────────────────────────────────────── */}
-      <section className="bg-[#0B1F3A] py-20 md:py-32">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="text-[#1F7A63] font-bold text-sm uppercase tracking-widest mb-5">
-            Método Sin Decisiones
+      {/* Sticky CTA */}
+      <a href="#formulario" className="l-sticky">Solicitar acceso →</a>
+
+      {/* ── HERO ── */}
+      <section className="l-hero">
+        <div className="l-container" style={{ paddingTop: 0, paddingBottom: 0 }}>
+          <p className="l-hero-label">Método Sin Decisiones — Individual</p>
+          <h1>Construye tu fondo de jubilación sin depender del Estado ni tomar decisiones complejas</h1>
+          <p className="l-hero-lead">
+            Tus ahorros pierden valor cada año. La pensión pública es incierta. Y la mayoría de personas no tiene un plan.
+            Aquí tienes un sistema simple para tomar el control sin conocimientos financieros.
           </p>
-          <h1 className="text-4xl md:text-6xl font-black text-white leading-tight mb-8">
-            Construye tu fondo de jubilación sin depender del Estado ni tener que tomar decisiones complejas
-          </h1>
-          <p className="text-gray-300 text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto">
-            Tus ahorros pierden valor cada año. La pensión pública es incierta. Y la mayoría de
-            personas no tiene un plan. Aquí tienes un sistema simple para tomar el control sin
-            conocimientos financieros ni complicaciones.
-          </p>
-          <CTA big />
+
+          {/* Mechanism flow */}
+          <div className="l-flow">
+            <div className="l-flow-step">
+              <div className="l-flow-num">1</div>
+              <div className="l-flow-title">Introduces 2 datos</div>
+              <div className="l-flow-desc">Solo los datos que el sistema necesita. Sin análisis.</div>
+            </div>
+            <div className="l-flow-arrow">→</div>
+            <div className="l-flow-step">
+              <div className="l-flow-num">2</div>
+              <div className="l-flow-title">Sistema calcula</div>
+              <div className="l-flow-desc">Puntos de entrada y tamaño de posición. Automático.</div>
+            </div>
+            <div className="l-flow-arrow">→</div>
+            <div className="l-flow-step">
+              <div className="l-flow-num">3</div>
+              <div className="l-flow-title">Tú ejecutas</div>
+              <div className="l-flow-desc">Sigues las instrucciones. Sin decisiones ni dudas.</div>
+            </div>
+          </div>
+
+          <a href="#formulario" className="l-btn">Solicitar acceso al programa →</a>
         </div>
       </section>
 
-      {/* ── PROBLEMA ──────────────────────────────────────── */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className="text-2xl md:text-4xl font-black text-[#0B1F3A] text-center mb-10">
-            Si tienes ahorros o ingresos estables, probablemente estás aquí:
-          </h2>
-          <ul className="space-y-4">
+      {/* ── PROBLEMA ── */}
+      <section className="l-section">
+        <div className="l-container">
+          <p className="l-label">El problema</p>
+          <h2 className="l-h2">Si tienes ahorros o ingresos estables, probablemente estás aquí:</h2>
+          <ul className="l-problem-list">
             {[
-              'Tienes dinero parado perdiendo valor',
-              'No tienes un plan claro para tu jubilación',
-              'Dependes de decisiones políticas que cambian constantemente',
-              'No sabes si podrás mantener tu nivel de vida en el futuro',
-              'Te preocupa no poder dejar nada a tus hijos',
-            ].map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-4 p-5 bg-gray-50 rounded-xl border border-gray-200"
-              >
-                <span className="text-red-500 font-bold text-lg flex-shrink-0 mt-0.5">✕</span>
-                <span className="text-base md:text-lg">{item}</span>
+              ['✕', 'Tienes dinero parado perdiendo valor con la inflación'],
+              ['✕', 'No tienes un plan claro para tu jubilación'],
+              ['✕', 'Dependes de decisiones políticas que cambian constantemente'],
+              ['✕', 'No sabes si podrás mantener tu nivel de vida en el futuro'],
+              ['✕', 'Te preocupa no poder dejar nada a tus hijos'],
+            ].map(([icon, text]) => (
+              <li key={text} className="l-problem-item">
+                <span className="l-problem-icon" style={{ color: '#ef4444' }}>{icon}</span>
+                <span>{text}</span>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* ── RUPTURA ───────────────────────────────────────── */}
-      <section className="py-16 md:py-24 bg-gray-50 border-y border-gray-200">
-        <div className="max-w-3xl mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-4xl font-black text-[#0B1F3A] mb-6">
-            No es un problema de cuánto ganas.
-            <br />
-            Es un problema de no tener un sistema.
-          </h2>
-          <p className="text-gray-600 text-lg md:text-xl leading-relaxed">
-            Porque sin un sistema:{' '}
-            <span className="font-bold text-[#111111]">Improvisas. Dudas. No actúas. O actúas mal.</span>
-            {' '}Y eso tiene un coste.
-          </p>
+      {/* ── RUPTURA ── */}
+      <section className="l-section" style={{ background: '#F0F0F0' }}>
+        <div className="l-container">
+          <div className="l-rupture-box">
+            <h2>No es un problema de cuánto ganas.<br />Es un problema de no tener un sistema.</h2>
+            <p>
+              Porque sin un sistema: <strong>Improvisas. Dudas. No actúas. O actúas mal.</strong> Y eso tiene un coste real en tu futuro.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* ── SOLUCIÓN ──────────────────────────────────────── */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-4xl font-black text-[#0B1F3A] mb-4">
-              Método Sin Decisiones
-            </h2>
-            <p className="text-gray-600 text-lg max-w-xl mx-auto">
-              Un sistema diseñado para construir tu fondo personal de forma simple, sin análisis y
-              sin improvisación.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {steps.map((s) => (
-              <div
-                key={s.n}
-                className="flex items-start gap-5 p-6 bg-gray-50 rounded-2xl border border-gray-200"
-              >
-                <span className="text-4xl font-black text-[#0B1F3A]/15 leading-none flex-shrink-0 w-10">
-                  {s.n}
-                </span>
-                <div>
-                  <h3 className="font-black text-[#0B1F3A] text-lg mb-1">{s.title}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{s.desc}</p>
-                </div>
+      {/* ── SOLUCIÓN ── */}
+      <section className="l-section">
+        <div className="l-container">
+          <p className="l-label">La solución</p>
+          <h2 className="l-h2">Método Sin Decisiones — 4 pasos</h2>
+          <p className="l-body">Un sistema diseñado para construir tu fondo personal de forma simple, sin análisis y sin improvisación.</p>
+          <div className="l-steps">
+            {[
+              ['1', 'Introduces 2 datos del mercado', 'No necesitas analizar nada. Solo registras los dos datos que el sistema necesita.'],
+              ['2', 'El sistema calcula automáticamente', 'Los puntos de entrada se calculan solos. Sin interpretación, sin opiniones.'],
+              ['3', 'La herramienta indica cuánto capital usar', 'Cada posición tiene su tamaño exacto. Gestionas el riesgo sin pensarlo.'],
+              ['4', 'Tú solo ejecutas', 'Sigues las instrucciones. El sistema hace el trabajo. Sin decisiones.'],
+            ].map(([n, title, desc]) => (
+              <div key={n} className="l-step-box">
+                <div className="l-step-num">{n}</div>
+                <div className="l-step-title">{title}</div>
+                <div className="l-step-desc">{desc}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── RESULTADOS ────────────────────────────────────── */}
-      <section className="py-16 md:py-24 bg-[#0B1F3A]">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className="text-2xl md:text-4xl font-black text-white text-center mb-10">
-            En 90 días:
-          </h2>
-          <ul className="space-y-4 mb-12">
+      {/* ── RESULTADOS ── */}
+      <section className="l-section-dark">
+        <div className="l-container">
+          <p className="l-label l-label-dark">Resultados</p>
+          <h2 className="l-h2 l-h2-white">En 90 días:</h2>
+          <ul className="l-result-list">
             {[
               'Tienes tu fondo funcionando',
               'Sabes exactamente qué hacer cada semana',
               'Dejas de improvisar con tu dinero',
               'Empiezas a construir una base real para tu futuro',
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-4 p-5 bg-white/5 rounded-xl border border-white/10">
-                <span className="text-[#1F7A63] font-bold text-lg flex-shrink-0">✓</span>
-                <span className="text-white text-base md:text-lg">{item}</span>
+            ].map(item => (
+              <li key={item} className="l-result-item">
+                <span style={{ color: '#1F7A63', fontWeight: 800, flexShrink: 0 }}>✓</span>
+                <span>{item}</span>
               </li>
             ))}
           </ul>
-          <div className="text-center">
-            <CTA big />
+          <div className="l-cta-block">
+            <a href="#formulario" className="l-btn">Solicitar acceso al programa →</a>
           </div>
         </div>
       </section>
 
-      {/* ── PARA QUIÉN ────────────────────────────────────── */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-2xl md:text-4xl font-black text-[#0B1F3A] text-center mb-10">
-            ¿Es para ti?
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Para quién ES */}
-            <div className="p-7 bg-green-50 rounded-2xl border-2 border-green-100">
-              <h3 className="font-black text-green-800 text-lg mb-5">✓ Es para ti si...</h3>
-              <ul className="space-y-3">
-                {[
-                  'Tienes ahorros o capacidad de ahorro mensual',
-                  'Eres autónomo o profesional con ingresos estables',
-                  'No quieres depender de la pensión pública',
-                  'Buscas algo práctico, sin teoría innecesaria',
-                  'Estás dispuesto a seguir un sistema claro',
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-green-900 text-sm">
-                    <span className="text-green-600 font-bold flex-shrink-0">✓</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Para quién NO ES */}
-            <div className="p-7 bg-red-50 rounded-2xl border-2 border-red-100">
-              <h3 className="font-black text-red-800 text-lg mb-5">✕ No es para ti si...</h3>
-              <ul className="space-y-3">
-                {[
-                  'Buscas dinero rápido o un esquema de enriquecimiento',
-                  'No tienes capacidad de ahorro actualmente',
-                  'No estás dispuesto a seguir instrucciones',
-                  'Quieres delegar sin entender absolutamente nada',
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-red-900 text-sm">
-                    <span className="text-red-500 font-bold flex-shrink-0">✕</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CONTEXTO ──────────────────────────────────────── */}
-      <section className="py-16 md:py-20 bg-gray-50 border-y border-gray-200">
-        <div className="max-w-3xl mx-auto px-4 text-center">
-          <p className="text-gray-700 text-lg md:text-xl leading-relaxed italic">
-            "Este sistema ya lo utilizo personalmente y lo he aplicado con personas cercanas. Ahora
-            estoy creando un grupo reducido para implementarlo en más personas, documentar resultados
-            reales y generar casos de éxito sólidos."
-          </p>
-        </div>
-      </section>
-
-      {/* ── OFERTA ────────────────────────────────────────── */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className="text-2xl md:text-4xl font-black text-[#0B1F3A] text-center mb-10">
-            Programa Método Sin Decisiones
-          </h2>
-          <div className="border-2 border-gray-200 rounded-2xl overflow-hidden">
-            {/* Price header */}
-            <div className="bg-[#0B1F3A] p-8 text-center">
-              <p className="text-gray-400 text-sm mb-2 uppercase tracking-widest">Inversión</p>
-              <p className="text-white text-6xl font-black mb-1">500€</p>
-              <p className="text-gray-400 text-sm">Pago único · 3 meses de acompañamiento</p>
-            </div>
-
-            {/* Details */}
-            <div className="p-8 space-y-6">
-              <div className="grid grid-cols-2 gap-4 text-center text-sm">
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <p className="text-gray-500 mb-1">Duración</p>
-                  <p className="font-black text-[#0B1F3A]">3 meses</p>
+      {/* ── PARA QUIÉN ── */}
+      <section className="l-section">
+        <div className="l-container">
+          <p className="l-label">Para quién es</p>
+          <h2 className="l-h2">¿Es para ti?</h2>
+          <div className="l-forwho-grid">
+            <div className="l-forwho-yes">
+              <p className="l-forwho-title" style={{ color: '#166534' }}>✓ Es para ti si...</p>
+              {[
+                'Tienes ahorros o capacidad de ahorro mensual',
+                'Eres autónomo/a o profesional con ingresos estables',
+                'No quieres depender de la pensión pública',
+                'Buscas algo práctico, sin teoría innecesaria',
+                'Estás dispuesto/a a seguir un sistema claro',
+              ].map(item => (
+                <div key={item} className="l-forwho-item">
+                  <span style={{ color: '#16a34a', fontWeight: 800, flexShrink: 0 }}>✓</span>
+                  <span style={{ color: '#166534', fontSize: '0.88rem' }}>{item}</span>
                 </div>
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <p className="text-gray-500 mb-1">Objetivo</p>
-                  <p className="font-black text-[#0B1F3A]">Fondo funcionando</p>
+              ))}
+            </div>
+            <div className="l-forwho-no">
+              <p className="l-forwho-title" style={{ color: '#991b1b' }}>✕ No es para ti si...</p>
+              {[
+                'Buscas dinero rápido o un esquema de enriquecimiento',
+                'No tienes capacidad de ahorro actualmente',
+                'No estás dispuesto/a a seguir instrucciones',
+                'Quieres delegar sin entender absolutamente nada',
+              ].map(item => (
+                <div key={item} className="l-forwho-item">
+                  <span style={{ color: '#ef4444', fontWeight: 800, flexShrink: 0 }}>✕</span>
+                  <span style={{ color: '#991b1b', fontSize: '0.88rem' }}>{item}</span>
                 </div>
-              </div>
-
-              <div>
-                <p className="font-bold text-[#0B1F3A] mb-3">Qué incluye:</p>
-                <ul className="space-y-2.5">
-                  {[
-                    'Sistema paso a paso completamente documentado',
-                    'Herramienta de cálculo para cada posición',
-                    'Reglas claras de entrada — sin interpretaciones',
-                    'Gestión de capital optimizada',
-                    'Acompañamiento directo durante todo el proceso',
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-gray-700 text-sm">
-                      <span className="text-[#1F7A63] font-bold flex-shrink-0">✓</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-                <p className="text-amber-800 text-sm leading-relaxed">
-                  <span className="font-bold">Nota:</span> No es un programa abierto. Estoy seleccionando
-                  un grupo reducido de personas para trabajar de forma directa y asegurar resultados.
-                </p>
-              </div>
-
-              <div className="text-center">
-                <CTA big />
-              </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── FORMULARIO ────────────────────────────────────── */}
-      <section id="formulario" className="py-16 md:py-24 bg-gray-50 border-t border-gray-200">
-        <div className="max-w-2xl mx-auto px-4">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl md:text-4xl font-black text-[#0B1F3A] mb-3">
-              Solicitar acceso al programa
-            </h2>
-            <p className="text-gray-600 text-lg">
-              Completa el formulario y veré si encajas en este grupo.
+      {/* ── CONTEXTO ── */}
+      <section className="l-section" style={{ background: '#F0F0F0' }}>
+        <div className="l-container">
+          <div className="l-quote-box">
+            <p>
+              "Este sistema ya lo utilizo personalmente y lo he aplicado con personas cercanas. Ahora
+              estoy creando un grupo reducido para implementarlo en más personas, documentar resultados
+              reales y generar casos de éxito sólidos."
             </p>
           </div>
-          <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
+        </div>
+      </section>
+
+      {/* ── OFERTA ── */}
+      <section className="l-section">
+        <div className="l-container">
+          <p className="l-label">El programa</p>
+          <h2 className="l-h2">Programa Método Sin Decisiones</h2>
+          <div className="l-offer-box">
+            <div className="l-offer-header">
+              <p style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.45)', marginBottom: '8px' }}>Inversión</p>
+              <div className="l-offer-price">500€</div>
+              <p className="l-offer-meta">Pago único · 3 meses de acompañamiento</p>
+            </div>
+            <div className="l-offer-body">
+              <div className="l-offer-stats">
+                <div className="l-offer-stat">
+                  <p className="l-offer-stat-label">Duración</p>
+                  <p className="l-offer-stat-value">3 meses</p>
+                </div>
+                <div className="l-offer-stat">
+                  <p className="l-offer-stat-label">Objetivo</p>
+                  <p className="l-offer-stat-value">Fondo funcionando</p>
+                </div>
+              </div>
+              <p className="l-include-title">Qué incluye:</p>
+              <ul className="l-include-list">
+                {[
+                  'Sistema paso a paso completamente documentado',
+                  'Herramienta de cálculo para cada posición',
+                  'Reglas claras de entrada — sin interpretaciones',
+                  'Gestión de capital optimizada',
+                  'Acompañamiento directo durante todo el proceso',
+                ].map(item => (
+                  <li key={item} className="l-include-item">
+                    <span style={{ color: '#1F7A63', fontWeight: 800, flexShrink: 0 }}>✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="l-notice-box">
+                <strong>Nota:</strong> No es un programa abierto. Estoy seleccionando un grupo reducido de personas
+                para trabajar de forma directa y asegurar resultados.
+              </div>
+              <div className="l-cta-block">
+                <a href="#formulario" className="l-btn l-btn-full">Solicitar acceso al programa →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FORMULARIO ── */}
+      <section id="formulario" className="l-section" style={{ background: '#F0F0F0' }}>
+        <div className="l-container">
+          <p className="l-label">Solicitud</p>
+          <h2 className="l-h2">Solicitar acceso al programa</h2>
+          <p className="l-body">Completa el formulario y veré si encajas en este grupo.</p>
+          <div className="l-form-box">
             <IndividualForm />
           </div>
         </div>
       </section>
 
-      {/* ── FOOTER SIMPLE ─────────────────────────────────── */}
-      <footer className="py-8 bg-[#0B1F3A] text-center">
-        <p className="text-gray-500 text-sm">
-          © {new Date().getFullYear()} Jubilación Tranquila ·{' '}
-          <a href="/" className="hover:text-gray-300 transition-colors">Web principal</a>
-        </p>
+      <footer className="l-footer">
+        <p>© {new Date().getFullYear()} Jubilación Tranquila · <a href="/">Web principal</a></p>
       </footer>
     </div>
   )
