@@ -114,7 +114,7 @@ export default function Community() {
               <div className="flex flex-wrap justify-center md:justify-start gap-6 mb-5">
                 <div>
                   <div className="text-2xl font-bold text-[#7CC8A0]">500+</div>
-                  <div className="text-white/50 text-xs">miembros activos</div>
+                  <div className="text-white/50 text-xs">Red exclusiva de apoyo mutuo</div>
                 </div>
                 <div className="section-divider w-px h-10 bg-white/10" />
                 <div>

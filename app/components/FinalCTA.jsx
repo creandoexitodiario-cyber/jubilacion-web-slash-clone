@@ -45,7 +45,7 @@ export default function FinalCTA() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            30 minutos · Sin compromiso · 100% gratuita
+            Sesión de diagnóstico incluida en tu plan
           </div>
 
           <h2 className="reveal text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
@@ -80,7 +80,7 @@ export default function FinalCTA() {
               href="mailto:hola@jubilaciontranquila.es"
               className="btn-primary text-base px-8 py-4 text-center justify-center animate-pulse-glow"
             >
-              Reserva ahora — es gratis
+              Reserva ahora — Simula tu jubilación
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>

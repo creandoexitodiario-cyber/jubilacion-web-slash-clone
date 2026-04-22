@@ -250,7 +250,7 @@ export default function Hero() {
                 ))}
               </div>
               <p className="text-white/60 text-sm">
-                <span className="text-white font-semibold">+500 personas</span> ya planifican su jubilación
+                <span className="text-white font-semibold">Cientos de jubilaciones</span> planificadas con éxito
               </p>
             </div>
           </div>
